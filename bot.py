@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import random
 
 import discord
@@ -7,6 +8,8 @@ from discord.ext import commands
 from discord.ext import tasks
 
 from game import Game, InvalidActionError, words
+
+HELP_BOT_TOKEN = "https://support-dev.discord.com/hc/en-us/articles/6470840524311-Why-can-t-I-copy-my-bot-s-token"
 
 
 class Bot(commands.Bot):
@@ -16,10 +19,13 @@ class Bot(commands.Bot):
     def __init__(self):
         super().__init__(intents=discord.Intents.all(), command_prefix=[])
 
-        with open("bot.json") as file:
-            data = json.load(file)
-        self._channel_id = int(data["channel"])
-        self._token = data["token"]
+        if os.path.exists("bot.json"):
+            with open("bot.json") as file:
+                data = json.load(file)
+            self._token = data["token"]
+        else:
+            print(f"a bot token is needed. {HELP_BOT_TOKEN}")
+            self._token = input("enter bot token: ").strip()
 
         self.game = Game()
 
@@ -37,8 +43,10 @@ class Bot(commands.Bot):
         if args["sync"]:
             await self.tree.sync()
 
-        # Fetch main channel
-        self.channel = await self.fetch_channel(self._channel_id)
+        # Generate bot.json if token entered by user
+        if not os.path.exists("bot.json"):
+            with open("bot.json", "w") as file:
+                json.dump({"token": self._token}, file)
 
     def run(self):
         super().run(self._token)
