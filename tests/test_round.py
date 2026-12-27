@@ -1,6 +1,6 @@
 import pytest
 
-from game.round import Round
+from game import Round
 
 
 def test_random_round():
@@ -15,8 +15,8 @@ def test_guess():
     round.number = 60
     round.guess("ainumberone", 40)
     assert round.guesses == {"ainumberone": 40}
-    assert round.scores["ainumberone"] == 20
-    assert round.scores["qzphs"] == 20
+    assert round.score("ainumberone") == 20
+    assert round.score("qzphs") == 20
 
 
 def test_multiple_guesses():
@@ -24,5 +24,6 @@ def test_multiple_guesses():
     round.number = 60
     round.guess("ainumberone", 40)
     round.guess("fastkoala", 55)
-    assert round.scores["fastkoala"] == 5
-    assert round.scores["qzphs"] == 25
+    assert round.score("ainumberone") == 20
+    assert round.score("fastkoala") == 5
+    assert round.score("qzphs") == 5
